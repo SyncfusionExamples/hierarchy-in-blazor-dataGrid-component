@@ -15,19 +15,13 @@
         <DetailTemplate>
             @{
                 var employee = (context as EmployeeData);
-                <SfGrid TValue="Order" Query="GetEmployeesQuery(employee)" AllowPaging="true">
+                <SfGrid TValue="Order" DataSource="@Orders" Query="GetEmployeesQuery(employee)" AllowPaging="true">
                     <GridPageSettings PageSize="2"></GridPageSettings>
-                    <SfDataManager Url="https://js.syncfusion.com/demos/ejservices/Wcf/Northwind.svc/Orders"
-                               CrossDomain="true">
-                    </SfDataManager>
                     <GridTemplates>
                         <DetailTemplate Context="CustomerContext">
                             @{
                                 var orders = (CustomerContext as Order);
-                                <SfGrid TValue="CustomerDetails" Query="GetOrderQuery(orders)">
-                                    <SfDataManager Url="https://js.syncfusion.com/demos/ejservices/Wcf/Northwind.svc/Customers"
-                                           CrossDomain="true">
-                                    </SfDataManager>
+                                <SfGrid TValue="CustomerDetails" DataSource="@Customers" Query="GetOrderQuery(orders)">
                                     <GridColumns>
                                         <GridColumn Field=@nameof(CustomerDetails.CustomerID)
                                             HeaderText="Customer Name"
@@ -79,6 +73,21 @@
 
 @code {
     public List<EmployeeData> Employees { get; set; }
+    public List<Order> Orders { get; set; } =
+    [
+        new() { EmployeeID = 1, OrderID = 10248, CustomerID = "VINET", Freight = 32.38, ShipName = "Vins et alcools", ShipCity = "Reims" },
+        new() { EmployeeID = 1, OrderID = 10249, CustomerID = "TOMSP", Freight = 11.61, ShipName = "Toms Spezialitaten", ShipCity = "Munster" },
+        new() { EmployeeID = 2, OrderID = 10250, CustomerID = "HANAR", Freight = 65.83, ShipName = "Hanari Carnes", ShipCity = "Rio de Janeiro" },
+        new() { EmployeeID = 2, OrderID = 10251, CustomerID = "VICTE", Freight = 41.34, ShipName = "Victuailles en stock", ShipCity = "Lyon" }
+    ];
+    public List<CustomerDetails> Customers { get; set; } =
+    [
+        new() { CustomerID = "VINET", ContactTitle = "Owner", Address = "59 rue de l'Abbaye", Country = "France" },
+        new() { CustomerID = "TOMSP", ContactTitle = "Marketing Manager", Address = "Luisenstr. 48", Country = "Germany" },
+        new() { CustomerID = "HANAR", ContactTitle = "Owner", Address = "Rua do Paço, 67", Country = "Brazil" },
+        new() { CustomerID = "VICTE", ContactTitle = "Sales Agent", Address = "2, rue du Commerce", Country = "France" }
+    ];
+
     protected override void OnInitialized()
     {
         Employees = EmployeeData.GetAllRecords();
