@@ -1,0 +1,123 @@
+﻿@page "/"
+
+<PageTitle>Hierarchy Grid</PageTitle>
+@using Syncfusion.Blazor.Data
+
+<SfGrid DataSource="@Employees">
+    <GridColumns>
+        <GridColumn Field=@nameof(EmployeeData.EmployeeID) HeaderText="Employee ID" TextAlign="TextAlign.Right" Width="110"> </GridColumn>
+        <GridColumn Field=@nameof(EmployeeData.FirstName) HeaderText="First Name" Width="110"></GridColumn>
+        <GridColumn Field=@nameof(EmployeeData.Title) HeaderText="Title" Width="110"></GridColumn>
+        <GridColumn Field=@nameof(EmployeeData.City) HeaderText="City" Width="110"></GridColumn>
+        <GridColumn Field=@nameof(EmployeeData.Country) HeaderText="Country" Width="110"></GridColumn>
+    </GridColumns>
+    <GridTemplates>
+        <DetailTemplate>
+            @{
+                var employee = (context as EmployeeData);
+                <SfGrid TValue="Order" DataSource="@Orders" Query="GetEmployeesQuery(employee)" AllowPaging="true">
+                    <GridPageSettings PageSize="2"></GridPageSettings>
+                    <GridTemplates>
+                        <DetailTemplate Context="CustomerContext">
+                            @{
+                                var orders = (CustomerContext as Order);
+                                <SfGrid TValue="CustomerDetails" DataSource="@Customers" Query="GetOrderQuery(orders)">
+                                    <GridColumns>
+                                        <GridColumn Field=@nameof(CustomerDetails.CustomerID)
+                                            HeaderText="Customer Name"
+                                            Width="110">
+                                        </GridColumn>
+                                        <GridColumn Field=@nameof(CustomerDetails.ContactTitle)
+                                            HeaderText="Title"
+                                            Width="110">
+                                        </GridColumn>
+                                        <GridColumn Field=@nameof(CustomerDetails.Address)
+                                            HeaderText="Address"
+                                            Width="110">
+                                        </GridColumn>
+                                        <GridColumn Field=@nameof(CustomerDetails.Country)
+                                            HeaderText="Country"
+                                            Width="110">
+                                        </GridColumn>
+                                    </GridColumns>
+                                </SfGrid>
+                            }
+                        </DetailTemplate>
+                    </GridTemplates>
+                    <GridColumns>
+                        <GridColumn Field="@nameof(Order.OrderID)"
+                                HeaderText="Order ID"
+                                TextAlign="TextAlign.Right"
+                                Width="110">
+                        </GridColumn>
+                        <GridColumn Field=@nameof(Order.Freight)
+                                HeaderText="Freight"
+                                Format="c2"
+                                TextAlign="TextAlign.Right"
+                                Width="110">
+                        </GridColumn>
+                        <GridColumn Field=@nameof(Order.ShipName)
+                                HeaderText="Ship Name"
+                                Width="110">
+                        </GridColumn>
+                        <GridColumn Field=@nameof(Order.ShipCity)
+                                HeaderText="Ship City"
+                                Width="110">
+                        </GridColumn>
+                    </GridColumns>
+                </SfGrid>
+            }
+        </DetailTemplate>
+    </GridTemplates>
+</SfGrid>
+
+@code {
+    public List<EmployeeData> Employees { get; set; }
+    public List<Order> Orders { get; set; } =
+    [
+        new() { EmployeeID = 1, OrderID = 10248, CustomerID = "VINET", Freight = 32.38, ShipName = "Vins et alcools", ShipCity = "Reims" },
+        new() { EmployeeID = 1, OrderID = 10249, CustomerID = "TOMSP", Freight = 11.61, ShipName = "Toms Spezialitaten", ShipCity = "Munster" },
+        new() { EmployeeID = 2, OrderID = 10250, CustomerID = "HANAR", Freight = 65.83, ShipName = "Hanari Carnes", ShipCity = "Rio de Janeiro" },
+        new() { EmployeeID = 2, OrderID = 10251, CustomerID = "VICTE", Freight = 41.34, ShipName = "Victuailles en stock", ShipCity = "Lyon" }
+    ];
+    public List<CustomerDetails> Customers { get; set; } =
+    [
+        new() { CustomerID = "VINET", ContactTitle = "Owner", Address = "59 rue de l'Abbaye", Country = "France" },
+        new() { CustomerID = "TOMSP", ContactTitle = "Marketing Manager", Address = "Luisenstr. 48", Country = "Germany" },
+        new() { CustomerID = "HANAR", ContactTitle = "Owner", Address = "Rua do Paço, 67", Country = "Brazil" },
+        new() { CustomerID = "VICTE", ContactTitle = "Sales Agent", Address = "2, rue du Commerce", Country = "France" }
+    ];
+
+    protected override void OnInitialized()
+    {
+        Employees = EmployeeData.GetAllRecords();
+    }
+
+    public Query GetEmployeesQuery(EmployeeData value)
+    {
+        return new Query().Where("EmployeeID", "equal", value.EmployeeID);
+    }
+
+    public Query GetOrderQuery(Order value)
+    {
+        return new Query().Where("CustomerID", "equal", value.CustomerID);
+    }
+
+    public class Order
+    {
+        public int? EmployeeID { get; set; }
+        public int? OrderID { get; set; }
+        public string CustomerID { get; set; }
+        public double? Freight { get; set; }
+        public string ShipName { get; set; }
+        public string ShipCity { get; set; }
+    }
+
+    public class CustomerDetails
+    {
+        public string CustomerID { get; set; }
+        public string ContactTitle { get; set; }
+        public string Address { get; set; }
+        public string Country { get; set; }
+    }
+}
